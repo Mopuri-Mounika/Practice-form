@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Attendance</title>
+
+  <!-- Animate.css library -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+  <style>
+    body { font-family: Arial, sans-serif; margin: 30px; background: #f0f8ff; }
+    form, .actions {
+      width: 350px; padding: 20px; margin-bottom: 20px;
+      border: 1px solid #ccc; border-radius: 8px; background: #ffffff;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    label { display: block; margin: 10px 0 5px; }
+    input, select, button {
+      width: 100%; padding: 10px; margin-bottom: 15px;
+      border: 1px solid #ccc; border-radius: 5px; font-size: 14px;
+    }
+    button {
+      background-color: #4CAF50; color: white; font-weight: bold; cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    button:hover { background-color: #45a049; transform: scale(1.05); }
+  </style>
+</head>
+<body>
+
+  <!-- Animated Heading -->
+  <h2 class="animate__animated animate__fadeInDown">Employee Attendance Form</h2>
+
+  <!-- Attendance Form -->
+  <form id="attendanceForm" class="animate__animated animate__zoomIn">
+    <label for="empName">Employee Name:</label>
+    <input type="text" id="empName" name="empName" placeholder="Enter employee name" required>
+
+    <label for="department">Department:</label>
+    <select id="department" name="department" required>
+      <option value="">-- Select Department --</option>
+      <option value="data">Data</option>
+      <option value="dmc">DMC</option>
+      <option value="media">Media</option>
+    </select>
+
+    <button type="submit" class="animate__animated animate__pulse animate__infinite">Submit</button>
+  </form>
+
+  <!-- Actions -->
+  <div class="actions animate__animated animate__fadeInUp">
+    <button onclick="downloadExcel()">Download Excel</button>
+  </div>
+
+  <script>
+    // Submit Attendance
+    document.getElementById("attendanceForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+
+      const name = document.getElementById("empName").value;
+      const dept = document.getElementById("department").value;
+
+      const response = await fetch("http://127.0.0.1:5000/api/attendance", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, department: dept })
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        alert(result.message);
+
+        // Animate form on success
+        const form = document.getElementById("attendanceForm");
+        form.classList.add("animate__animated", "animate__tada");
+
+        setTimeout(() => {
+          form.classList.remove("animate__tada");
+        }, 1000);
+      } else {
+        alert(result.error);
+      }
+    });
+
+    // Download Excel
+    function downloadExcel() {
+      const btn = document.querySelector(".actions button");
+      btn.classList.add("animate__animated", "animate__heartBeat");
+
+      setTimeout(() => {
+        btn.classList.remove("animate__heartBeat");
+        window.location.href = "http://127.0.0.1:5000/api/export";
+      }, 800);
+    }
+  </script>
+
+</body>
+</html>
